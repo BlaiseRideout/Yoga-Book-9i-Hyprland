@@ -79,7 +79,7 @@ Things that bit:
 ## On-screen keyboard (wvkbd, patched)
 
 squeekboard was tried and dropped: it always opens on the first output and cannot hide. `wvkbd` 0.21 plus
-`yoga/wvkbd/yoga.patch`:
+the `yoga` branch of [the fork](https://github.com/BlaiseRideout/wvkbd/commits/yoga) (pinned in `yoga/wvkbd/build.sh`):
 - standard laptop layout in **Dvorak** (keycodes sent so that shortcuts also match a Dvorak OS layout; assumes
   US Dvorak), Fn layer with F1-F10 on the number keys, a **Hide** key, `--top` docking, `--output NAME`
   (stock wvkbd measured the wrong screen and looped on non-default monitors), latched modifiers cleared on hide.

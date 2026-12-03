@@ -199,7 +199,7 @@ def osk_strip_top():
 
 def osk_mod_held():
     """True while a finger holds Shift/Ctrl/Alt/Super on the on-screen keyboard: the patched wvkbd keeps
-    $XDG_RUNTIME_DIR/yoga-osk.held for exactly that long (yoga/wvkbd/yoga.patch, kbd_publish_held)."""
+    $XDG_RUNTIME_DIR/yoga-osk.held for exactly that long (the wvkbd fork's yoga branch, kbd_publish_held)."""
     return (runtime_dir() / "yoga-osk.held").exists()
 
 

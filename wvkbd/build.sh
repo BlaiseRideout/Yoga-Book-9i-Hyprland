@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Build wvkbd v0.21 with the Yoga patch and install it as ~/.local/bin/wvkbd-yoga.
+# Build the Yoga's wvkbd and install it as ~/.local/bin/wvkbd-yoga: the `yoga` branch of the fork
+# https://github.com/BlaiseRideout/wvkbd (upstream v0.21 plus one commit per change, which used to be
+# yoga.patch here), pinned to a commit below.
 #
-# yoga.patch changes the upstream "mobintl" layout:
+# The yoga branch changes the upstream "mobintl" layout:
 #   - the main layers (portrait and landscape) become a standard laptop layout in
 #     Dvorak: number row, Tab row, Caps/home row with Enter, Shift row, then
 #     Hide Esc Fn Ctrl Super Alt Space AltGr and the arrow keys. A key types what it
@@ -54,25 +56,21 @@
 #   - built with -O2 (upstream's config.mk has no optimisation)
 #
 # Needs: git make gcc pkgconf wayland pango cairo libxkbcommon python3 (no root, no scdoc:
-# only the binary is built, not the man page). Re-run after editing yoga.patch.
+# only the binary is built, not the man page). To change the keyboard: commit to the fork's yoga
+# branch, push, and put the new commit here (ansible rebuilds when this file changes).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 dest=${1:-$HOME/.local/bin/wvkbd-yoga}
-tag=v0.21
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# the tag is pinned to its commit too (a moved or re-pushed tag must not change what gets built)
-repo=https://github.com/jjsullivan5196/wvkbd.git
-commit=f7e9ea3a7565decd0d120861c1cb36a7b6836244      # git ls-remote $repo refs/tags/v0.21 'refs/tags/v0.21^{}'
-git clone -q --depth 1 --branch "$tag" "$repo" "$work/wvkbd"
+# the fork's yoga branch, pinned by commit (a moved or force-pushed branch must not change what gets built)
+repo=https://github.com/BlaiseRideout/wvkbd.git
+commit=bfd4cc69649b28eef61e3117048b611225572f53      # yoga: v0.21 + the Yoga commits
+git init -q "$work/wvkbd"
 cd "$work/wvkbd"
-got=$(git rev-parse HEAD)
-if [ "$got" != "$commit" ]; then
-  echo "wvkbd: $tag is at $got, expected $commit; refusing to build" >&2
-  exit 1
-fi
-git apply "$here/yoga.patch"
+git fetch -q --depth 1 "$repo" "$commit"
+git checkout -q FETCH_HEAD
 make -j"$(nproc)" wvkbd-mobintl
 mkdir -p "$(dirname "$dest")"
 install -m755 wvkbd-mobintl "$dest.new"

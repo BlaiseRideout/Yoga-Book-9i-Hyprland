@@ -53,7 +53,7 @@ desc=${YOGA_OSK_DESC:-0x4182}
 height=${YOGA_OSK_HEIGHT:-}
 position=${YOGA_OSK_POSITION:-top}
 float_height=${YOGA_OSK_FLOAT_HEIGHT:-340}
-# autocorrect (wvkbd.patch autocorrect.h): dictionary built by yoga/wvkbd/build.sh, the words the
+# autocorrect (autocorrect.h in the wvkbd fork): dictionary built by yoga/wvkbd/build.sh, the words the
 # user keeps (undone corrections are added), and the on/off state
 ac_words=${YOGA_AUTOCORRECT_WORDS:-$HOME/.local/share/yoga/autocorrect-words.txt}
 ac_dir=${XDG_CONFIG_HOME:-$HOME/.config}/yoga

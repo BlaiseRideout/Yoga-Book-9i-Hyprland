@@ -330,15 +330,15 @@
         dest: /etc/pacman.d/hooks/yoga-hyprgrass.hook
         mode: "0644"
 
-# wvkbd is not packaged: build v0.21 plus yoga/wvkbd/yoga.patch (Dvorak, a Hide key, autocorrect,
+# wvkbd is not packaged: build the fork's yoga branch, pinned in yoga/wvkbd/build.sh (Dvorak, a Hide key, autocorrect,
 # --output so it opens on the bottom panel) into ~/.local/bin/wvkbd-yoga as the
-# user. Rebuilt when the patch or build script changes.
+# user. Rebuilt when the build script (and so the pinned commit) changes.
 - name: Build the Yoga on-screen keyboard (wvkbd-yoga)
   when: yoga_touch | bool
   ansible.builtin.shell: |
     set -eu
     stamp="$HOME/.local/share/wvkbd-yoga.sha"
-    want=$(cat "{{ playbook_dir }}/../yoga/wvkbd/yoga.patch" "{{ playbook_dir }}/../yoga/wvkbd/build.sh" "{{ playbook_dir }}/../yoga/wvkbd/make-wordlist.py" | sha256sum | cut -d' ' -f1)
+    want=$(cat "{{ playbook_dir }}/../yoga/wvkbd/build.sh" "{{ playbook_dir }}/../yoga/wvkbd/make-wordlist.py" | sha256sum | cut -d' ' -f1)
     if [ -x "$HOME/.local/bin/wvkbd-yoga" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then exit 0; fi
     "{{ playbook_dir }}/../yoga/wvkbd/build.sh" >&2
     mkdir -p "$(dirname "$stamp")"
