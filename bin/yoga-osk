@@ -92,6 +92,11 @@ stop_wvkbd() {
   pkill -KILL -x -u "$(id -u)" "$bin"; sleep 0.2
 }
 
+# a string option of Hyprland's input section ("" if unset or hyprctl fails)
+hypr_option() {
+  hyprctl getoption "input:$1" -j 2>/dev/null | sed -n 's/.*"str": *"\([^"]*\)".*/\1/p' | head -n 1
+}
+
 start() {
   if ! command -v "$bin" >/dev/null; then
     echo "yoga-osk: $bin not found; run ~/.dotfiles/yoga/wvkbd/build.sh" >&2
@@ -103,6 +108,11 @@ start() {
   # (the dock key carries the height and the panel height: a changed plan, e.g. the bottom panel
   # rotated in book posture and back, restarts wvkbd and rewrites $height_file)
   if [ "$plan_mode" = float ]; then mode="float:$plan_output"; else mode="dock:$plan_output:$h:${plan_panel_h:-}"; fi
+  # the session's keyboard layout (input:kb_layout / kb_variant): the keyboard shows and types it (QWERTY,
+  # Dvorak, Colemak...: any layout of the ANSI shape). Part of the mode, so a changed layout restarts wvkbd.
+  local xkb_layout xkb_variant
+  xkb_layout=$(hypr_option kb_layout); xkb_variant=$(hypr_option kb_variant)
+  mode="$mode xkb:$xkb_layout:$xkb_variant"
   if running; then
     [ "$(cat "$mode_file" 2>/dev/null)" = "$mode" ] && return 0
     stop_wvkbd; sleep 0.2   # laid out for different screens: start afresh
@@ -119,6 +129,8 @@ start() {
     fi
   fi
   [ -n "$out" ] && args+=(--output "$out")
+  [ -n "$xkb_layout" ] && args+=(--xkb-layout "$xkb_layout")      # (none: $XKB_DEFAULT_LAYOUT, else us)
+  [ -n "$xkb_variant" ] && args+=(--xkb-variant "$xkb_variant")
   mkdir -p "$ac_dir"
   [ -r "$ac_words" ] && args+=(--words "$ac_words" --known "$ac_known" --ac-state "$ac_state")
   [ -r "$ac_bigrams" ] && args+=(--bigrams "$ac_bigrams")

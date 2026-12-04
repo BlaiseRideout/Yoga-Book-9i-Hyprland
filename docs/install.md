@@ -85,7 +85,7 @@ sudo pacman -S --needed hyprpm cmake glm        # cmake: glm ships no pkg-config
 hyprpm update
 hyprpm add https://github.com/horriblename/hyprgrass
 hyprpm enable hyprgrass
-yoga/wvkbd/build.sh                             # patched on-screen keyboard (Dvorak, hide clears Shift)
+yoga/wvkbd/build.sh                             # patched on-screen keyboard (session layout, hide clears Shift)
 ```
 
 `yoga-touch load` (run by `hyprland.start`) loads the plugin. **Rebuild after every Hyprland update:**

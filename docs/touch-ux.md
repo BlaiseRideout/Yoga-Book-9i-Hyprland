@@ -80,8 +80,10 @@ Things that bit:
 
 squeekboard was tried and dropped: it always opens on the first output and cannot hide. `wvkbd` 0.21 plus
 the `yoga` branch of [the fork](https://github.com/BlaiseRideout/wvkbd/commits/yoga) (pinned in `yoga/wvkbd/build.sh`):
-- standard laptop layout in **Dvorak** (keycodes sent so that shortcuts also match a Dvorak OS layout; assumes
-  US Dvorak), Fn layer with F1-F10 on the number keys, a **Hide** key, `--top` docking, `--output NAME`
+- standard laptop layout (ANSI) in **the session's layout**: `yoga-osk` reads Hyprland's `input:kb_layout` /
+  `kb_variant` (us/dvorak in the dotfiles) and passes them to wvkbd, which labels the keys from it and uploads it
+  as its keymap, so a QWERTY user gets QWERTY and shortcuts match either way (any ANSI-shaped xkb layout; not ISO).
+  A changed layout restarts the keyboard at its next show. Fn layer (by position) with F1-F12 on the number row, a **Hide** key, `--top` docking, `--output NAME`
   (stock wvkbd measured the wrong screen and looped on non-default monitors), latched modifiers cleared on hide.
 - `yoga-osk toggle|show|hide|start|status|move`. Starts hidden from `hyprland.start`, on the bottom panel,
   5.6/15 of the panel's logical width high (538 px of 1440: 5 key rows of 15 key-units, square keys, plus the short
@@ -98,7 +100,7 @@ the `yoga` branch of [the fork](https://github.com/BlaiseRideout/wvkbd/commits/y
   at a space, Enter or `. , ; ! ? )`, replaces an unknown word (3+ letters, 4+ before a period) by the most frequent
   dictionary word judged the likeliest for what was typed (`teh` -> `the`, `dont` -> `don't`, `helo` -> `hello`): a
   weighted edit distance over the whole dictionary where a wrong letter costs by how far its key is from the right one
-  **on the Dvorak layout** (a neighbouring key is cheap), swapped letters, a left-out or doubled letter are cheap, and
+  **on the keyboard's layout** (a neighbouring key is cheap), swapped letters, a left-out or doubled letter are cheap, and
   word frequency breaks the ties. A **bigram model** adds context: the word before the one being typed shifts
   the choice by how often the candidate follows it (`thn` -> `than` after "more", `then` after "and"; 200k word
   pairs, `autocorrect-bigrams.txt`, from Norvig's count_2w). No LLM: a model call per word would add a visible
