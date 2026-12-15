@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""yoga-dock-peek: show Noctalia's dock for a moment, for touch. Bound to the swipe up from the
+"""yoga-dock-peek: temporarily show the dock for touch. Bound to the swipe up from the
 bottom edge of a screen (yoga/hypr/touch.lua).
 
 The dock normally hides itself behind windows (dock.smart_auto_hide) and comes back when the
@@ -12,7 +12,8 @@ shows over the windows, and turns it back on when
   - the gesture is made again (it toggles).
 
 The dock of the bottom screen stays away while that screen is reserved for the keyboard
-(yoga-bottom-reserve), so this shows the top screen's. Noctalia keeps the setting in its
+(yoga-bottom-reserve), so this shows the top screen's. The patched nwg-dock instead reads
+an expiring reveal request from the Yoga runtime directory. Noctalia keeps the setting in its
 settings.toml, so the script puts it back whatever happens to it (TERM, INT, errors). It is put back
 to the value found when the peek started (read with `noctalia msg config-get`; "true" if that fails),
 which is also saved in the pid file, so a peek that was killed outright (SIGKILL, power loss) is
@@ -95,6 +96,28 @@ def hypr_events():
     return s
 
 
+def nwg_peek(native):
+    """Temporarily reveal the dock on an eligible display for a touch swipe."""
+    path = native / "peek.json"
+    monitors = yoga_state.hypr_json("monitors")
+    if not isinstance(monitors, list):
+        return None
+    bottom_desc = os.environ.get("YOGA_OSK_DESC", "0x4182")
+    bottom_output = os.environ.get("YOGA_OSK_OUTPUT")
+    state = yoga_state.Consumer().get()
+    if yoga_state.dig(state, "want.reserved"):
+        monitors = [mon for mon in monitors if mon["name"] != bottom_output
+                    and bottom_desc not in mon.get("description", "")]
+    target = next((mon for mon in monitors if mon.get("focused")), None)
+    if target is None:
+        top_desc = os.environ.get("YOGA_TOP_DESC", "0x4167")
+        target = next((mon for mon in monitors if top_desc in mon.get("description", "")),
+                      monitors[0] if monitors else None)
+    if target is not None:
+        yoga_state.write_json_atomic(path, {"output": target["name"], "expires": time.time() + PEEK_S})
+    return path
+
+
 def main():
     other = running_peek()
     if other:
@@ -104,16 +127,22 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     # a stale pid file is a peek that died without restoring: its saved value is the real original
-    original = saved_value()
-    if original:
-        set_smart(original)
-    else:
-        original = get_smart() or "true"
+    native = yoga_state.nwg_dock_dir()
+    original = None if native else saved_value()
+    if not native:
+        if original:
+            set_smart(original)
+        else:
+            original = get_smart() or "true"
     restore = SMART or original
     pid_file().write_text(f"{os.getpid()} {original}\n")
     ev = hypr_events()
-    set_smart("false")
+    native_path = None
     try:
+        if native:
+            native_path = nwg_peek(native)
+        else:
+            set_smart("false")
         t0 = time.monotonic()
         sel = selectors.DefaultSelector()
         if ev:
@@ -139,7 +168,10 @@ def main():
             if time.monotonic() - t0 > GRACE_S and any(ln.startswith(HIDE_AFTER) for ln in lines):
                 break
     finally:
-        set_smart(restore)
+        if native_path:
+            native_path.unlink(missing_ok=True)
+        elif not native:
+            set_smart(restore)
         try:
             if pid_file().read_text().split()[0] == str(os.getpid()):
                 pid_file().unlink()

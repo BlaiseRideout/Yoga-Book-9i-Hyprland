@@ -39,7 +39,7 @@ daemon restarts, reloads, resume and lock against the real code with a fake dock
 
 ## Dock, pointer and the reserved bottom screen
 
-While the bottom screen is reserved (`want.reserved`: dual screen and the keyboard docked or the on-screen one up) `yoga-bottom-reserve` hides Noctalia's dock on that screen (`dock.monitor.<out>.enabled`, restored when the service stops), and `yoga_layout()` parks the panel 10000 logical px below its place (`RESERVED_AWAY` in `yoga/hypr/yoga.lua`) so the pointer cannot reach it; touch still works, it is mapped to the panel itself. Single-screen postures never reserve, so the floating tablet keyboard leaves both alone. `YOGA_RESERVE_HIDE_DOCK=0` turns off the dock part.
+While the bottom screen is reserved (`want.reserved`: dual screen and the keyboard docked or the on-screen one up), `yoga-bottom-reserve` hides that screen's dock. It sets Noctalia's `dock.monitor.<out>.enabled` or publishes the excluded output for the patched nwg-dock. On release, the output can show the dock again. `yoga_layout()` parks the panel 10000 logical px below its place (`RESERVED_AWAY` in `yoga/hypr/yoga.lua`) so the pointer cannot reach it. Touch still works because it is mapped to the panel itself. Single-screen postures never reserve. `YOGA_RESERVE_HIDE_DOCK=0` turns off the dock part.
 
 ## Known gaps
 

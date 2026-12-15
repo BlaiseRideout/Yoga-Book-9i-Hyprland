@@ -90,9 +90,24 @@ def apply_bar(hidden):
 
 
 def apply_dock(hidden):
-    """Hide or show the dock on the bottom screen only (Noctalia's per-monitor override, which it
-    keeps in its settings.toml: the watcher always puts it back when it stops)."""
+    """Hide or restore the bottom screen's dock in the active backend."""
     out = bottom_output()
+    native = yoga_state.nwg_dock_dir()
+    if native:
+        try:
+            if not hidden:
+                (native / "excluded-output.json").unlink(missing_ok=True)
+            elif out:
+                yoga_state.write_json_atomic(native / "excluded-output.json", out)
+            else:
+                return False
+        except OSError:
+            return False
+        if not out:
+            return True
+        # Noctalia persists this per-output override. It can enable the old
+        # dock even while the session overlay disables the global dock.
+        hidden = True
     if not out:
         return False
     try:
@@ -304,7 +319,8 @@ class Watcher:
             self.asserted_at = now
             self.res_due = 0.0
             self.res_applied = None                 # yoga_set_reserved() answers "unchanged" when nothing is to do
-        nid = noctalia_id()
+        native_dock = yoga_state.nwg_dock_dir() is not None
+        nid = (noctalia_id(), native_dock)
         if reassert or nid != self.noctalia or now - self.noctalia_at >= NOCTALIA_REASSERT_S:
             self.noctalia, self.noctalia_at = nid, now
             self.bar_due = self.dock_due = self.notif_due = 0.0
@@ -312,7 +328,7 @@ class Watcher:
                 self.bar_applied = None             # a reloaded bar comes back visible
             if hide_notifs:
                 self.notif_applied = None
-            if hide_dock:
+            if hide_dock or native_dock:
                 self.dock_applied = None            # (and a restarted Noctalia may not have the override)
         if reserved != self.res_applied and now >= self.res_due:
             ans = apply_reserved(reserved)
@@ -328,7 +344,7 @@ class Watcher:
                 self.bar_applied = bar_hidden
             else:
                 self.bar_due = now + RETRY_S
-        if hide_dock and dock_hidden != self.dock_applied and now >= self.dock_due:
+        if (hide_dock or native_dock) and dock_hidden != self.dock_applied and now >= self.dock_due:
             if apply_dock(dock_hidden):
                 self.dock_applied = dock_hidden
             else:

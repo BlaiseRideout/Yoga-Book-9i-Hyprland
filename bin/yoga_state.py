@@ -62,6 +62,19 @@ def state_path():
     return Path(os.environ.get("YOGA_STATE_FILE") or runtime_dir() / "yoga" / "state.json")
 
 
+def nwg_dock_dir():
+    """Control directory of the current patched dock, or None for Noctalia."""
+    path = runtime_dir() / "yoga" / "nwg-dock"
+    try:
+        pid = int((path / "pid").read_text())
+        exe = Path(f"/proc/{pid}/exe").readlink()
+        if exe == Path.home() / ".local/bin/nwg-dock":
+            return path
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def fold_guard_path():
     return runtime_dir() / "yoga" / "folded"
 

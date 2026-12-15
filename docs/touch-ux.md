@@ -41,6 +41,11 @@ If the build fails, hyprgrass has no pin for that Hyprland yet; `yoga-touch disa
 Settings: `sensitivity = 4.0`, `long_press_delay = 400`, `edge_margin = 30` (logical px), swipe cancel ratio 0.15.
 Edges are the edges **as the user sees them after rotation**.
 
+The bottom-edge swipe works with Noctalia or the dotfiles' patched nwg-dock.
+With nwg-dock, it reveals the dock on the focused display, or on the top panel
+if the focused display is reserved for the keyboard. In a single-screen
+posture, the active panel can show the dock.
+
 | Gesture | Action |
 |---|---|
 | Swipe up from the bottom edge | show the dock for 10 s (hides when an app starts or is picked, or on the same swipe again; `yoga-dock-peek`) |
