@@ -1105,6 +1105,9 @@ STUB_PY = {
         if a[:2] == ["layers", "-j"]:
             lv = {"2": [{"namespace": "wvkbd"}]} if os.path.exists(d + "/visible") else {}
             print(json.dumps({"eDP-2": {"levels": lv}}))
+        elif a[:1] == ["getoption"] and a[1:2] in (["input:kb_layout"], ["input:kb_variant"]):
+            v = {"input:kb_layout": "us", "input:kb_variant": "dvorak"}[a[1]]
+            print(json.dumps({"option": a[1], "str": v, "set": True}, indent=4))
         elif a[:2] == ["monitors", "-j"]:
             print(json.dumps([{"name": "eDP-1", "description": "Samsung Display Corp. 0x4167", "disabled": False},
                               {"name": "eDP-2", "description": "Samsung Display Corp. 0x4182", "disabled": False}]))
@@ -1261,7 +1264,9 @@ def part2(verbose):
         log = wlog()
         check("TERM: released modifiers" in log, "B4 the dock-mode keyboard is ended with SIGTERM, not killed")
         check("--non-exclusive" in log.splitlines()[-2] + log.splitlines()[-1] + log, "B4 float mode started")
-        check(open(os.path.join(RUN, "yoga-osk.mode")).read().strip() == "float:eDP-2", "B4 float on the lit (bottom) panel")
+        check(open(os.path.join(RUN, "yoga-osk.mode")).read().strip() == "float:eDP-2 xkb:us:dvorak", "B4 float on the lit (bottom) panel")
+        check("--xkb-layout us --xkb-variant dvorak" in log.splitlines()[-2] + log.splitlines()[-1] + log,
+              "B4 the session's layout (input:kb_layout / kb_variant) is passed to wvkbd")
         check(stubs() == "1" and os.path.exists(sd + "/visible"), "B4 exactly one keyboard, visible")
         feeder.set(screens="dual", posture="laptop", panels={"top": {"on": True, "transform": 2}, "bottom": {"on": True, "transform": 0}},
                    want=dict(feeder.state["want"], screens="dual"))

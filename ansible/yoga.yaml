@@ -330,7 +330,7 @@
         dest: /etc/pacman.d/hooks/yoga-hyprgrass.hook
         mode: "0644"
 
-# wvkbd is not packaged: build the fork's yoga branch, pinned in yoga/wvkbd/build.sh (Dvorak, a Hide key, autocorrect,
+# wvkbd is not packaged: build the fork's yoga branch, pinned in yoga/wvkbd/build.sh (the session's layout, a Hide key, autocorrect,
 # --output so it opens on the bottom panel) into ~/.local/bin/wvkbd-yoga as the
 # user. Rebuilt when the build script (and so the pinned commit) changes.
 - name: Build the Yoga on-screen keyboard (wvkbd-yoga)
