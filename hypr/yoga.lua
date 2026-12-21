@@ -288,7 +288,7 @@ return function(host)
                 local px, py = math.floor(edge), 0
                 table.insert(plan, { m = m, x = px, y = py, w = w, h = h })
                 if m.x ~= px or m.y ~= py then
-                    hl.monitor({ output = m.name, mode = "preferred", position = px .. "x" .. py, scale = "auto",
+                    hl.monitor({ output = m.name, mode = "highres", position = px .. "x" .. py, scale = "auto",
                                  transform = m.transform })
                 end
                 edge = edge + w
