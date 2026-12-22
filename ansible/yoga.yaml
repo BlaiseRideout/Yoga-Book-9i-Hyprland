@@ -544,8 +544,9 @@
     yoga_greeter_session: "{{ '/usr/local/lib/yoga/noctalia-greeter-session' if yoga_greeter_patched | bool else '/usr/bin/noctalia-greeter-session' }}"
   ansible.builtin.lineinfile:
     path: /etc/greetd/config.toml
-    regexp: '^command = ".*noctalia-greeter-session"'
-    line: 'command = "{{ yoga_greeter_env | trim | regex_replace(" +", " ") }} {{ yoga_greeter_session }}"'
+    # Keeps the arguments after the session script (setup.yaml's --session pin).
+    regexp: '^command = ".*noctalia-greeter-session((?: -- [^"]*)?)"$'
+    line: 'command = "{{ yoga_greeter_env | trim | regex_replace(" +", " ") }} {{ yoga_greeter_session }}\1"'
     backrefs: true
 
 # The keyboard is Bluetooth-only and the greeter has no on-screen keyboard, so
